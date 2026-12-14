@@ -2,7 +2,7 @@
 # =================================================================
 #  modules/help.sh
 #  Help and About screens
-#  Developed by: Md. Shanto Nayon Ali (20255103261)
+#  Developed by: M. M. Abir Anjum Aongkon (20255103272)
 # =================================================================
 
 show_help() {
