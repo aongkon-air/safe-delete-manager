@@ -23,6 +23,7 @@ print_trash_table() {
     printf "%s%-6s %-20s %-30s %-16s %9s%s\n" "$BOLD" "ID" "Name" "Original folder" "Deleted on" "Size" "$RESET"
     print_line 85
     awk -F'\t' -v k="${1:-}" '
+        function hs(b) { if (b >= 1048576) return sprintf("%.1f MB", b / 1048576); if (b >= 1024) return sprintf("%.1f KB", b / 1024); return b " B" }
         NR > 1 && (k == "" || index(tolower($2), tolower(k)) || index(tolower($3), tolower(k))) {
             dir = $3; sub(/\/[^\/]*$/, "", dir); if (dir == "") dir = "/"
             if (length(dir) > 30) dir = "..." substr(dir, length(dir) - 26)
@@ -35,7 +36,7 @@ print_trash_table() {
         }
         END {
             if (!n) { print "  (nothing found)"; exit }
-            printf "\n%d item(s), total %.1f MB\n", n, t / 1048576
+            printf "\n%d item(s), total %s\n", n, hs(t)
         }' "$INDEX_FILE"
 }
 
@@ -151,14 +152,15 @@ trash_stats() {
     print_header "Trash Statistics"
     echo "  Trash location : $TRASH_DIR"
     awk -F'\t' '
+        function hs(b) { if (b >= 1048576) return sprintf("%.1f MB", b / 1048576); if (b >= 1024) return sprintf("%.1f KB", b / 1024); return b " B" }
         NR > 1 { n++; t += $5; c[$6]++; if (!old || $4 < old) { old = $4; on = $2 } if ($5 > big) { big = $5; bn = $2 } }
         END {
             printf "  Items in trash : %d (files: %d, folders: %d, links: %d)\n", n, c["file"], c["folder"], c["link"]
-            printf "  Total size     : %.2f MB\n", t / 1048576
+            printf "  Total size     : %s\n", hs(t)
             if (n) {
                 cmd = "date -d @" old " +%F"; cmd | getline d; close(cmd)
                 printf "  Oldest item    : %s (deleted %s)\n", on, d
-                printf "  Biggest item   : %s (%.2f MB)\n", bn, big / 1048576
+                printf "  Biggest item   : %s (%s)\n", bn, hs(big)
             }
         }' "$INDEX_FILE"
     echo "  Total deletes  : $(grep -c ' | TRASH ' "$LOG_FILE")"
