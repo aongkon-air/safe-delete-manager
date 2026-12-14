@@ -3,7 +3,7 @@
 #  setup_sample.sh
 #  Creates a sample folder "test_area" with different kinds of
 #  files so every feature of the tool can be tested safely.
-#  Developed by: Rafin Ahmed (20255103269)
+#  Developed by: M. M. Abir Anjum Aongkon (20255103272)
 # =================================================================
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/test_area"
